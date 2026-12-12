@@ -113,7 +113,10 @@ export type Project = {
   summary: string;
   proof: string;
   stack: string[];
-  link: string;
+  /** Public repo. Leave out for private work; the card then says "demo on request". */
+  link?: string;
+  /** Where and how it runs in the cloud. */
+  deploy?: string;
   status?: string;
 };
 
@@ -123,17 +126,29 @@ export const projects: Project[] = [
     summary:
       "A multilingual HR assistant for plant-floor kiosks. It answers handbook questions in English, Spanish and Vietnamese with section citations, and routes sensitive issues to HR.",
     proof: "102 eval cases, 98% retrieval hit@5, every prompt injection blocked on a held-out set",
-    stack: ["Python", "LangGraph", "FastAPI", "PostgreSQL", "pgvector", "OpenTelemetry"],
+    stack: ["Python", "LangGraph", "FastAPI", "PostgreSQL", "pgvector", "OpenTelemetry", "Docker", "AWS EC2"],
     link: "https://github.com/pranitdeshpande98/roost-hr-assistant",
+    deploy: "AWS EC2 with Docker Compose (app, Postgres, Jaeger) behind Caddy HTTPS, with nightly backups. Live demo on request.",
+    status: "Deployed on AWS",
   },
   {
     name: "Fuse",
     summary:
       "A personal AI agent on Telegram that reads my Gmail and Calendar and drafts replies. It never sends, posts or changes anything until I approve it.",
     proof: "Approval gate with idempotency keys, so an action can never run twice",
-    stack: ["Python", "LangGraph", "FastAPI", "PostgreSQL", "Docker"],
+    stack: ["Python", "LangGraph", "FastAPI", "PostgreSQL", "Docker", "AWS EC2"],
     link: "https://github.com/pranitdeshpande98/fuse",
-    status: "Building now",
+    deploy: "AWS EC2 as a systemd service with no inbound ports, Postgres in Docker, and a fallback model for rate limits.",
+    status: "Deployed on AWS",
+  },
+  {
+    name: "Job Alerts",
+    summary:
+      "Scans 160+ employer careers portals (Workday, Greenhouse, Lever, Ashby, iCIMS, Oracle) every evening and keeps the tech and SAP roles that fit, with a dashboard to tune companies and filters.",
+    proof: "One scan covers 160+ portals plus the a16z job board's ~12,600 postings",
+    stack: ["Python", "Flask", "Playwright", "SQLite", "Docker", "AWS ECS Fargate", "GitHub Actions"],
+    deploy: "AWS ECS Fargate: image built by GitHub Actions into ECR, SQLite on EFS, logs in CloudWatch. Scales to zero between demos.",
+    status: "Deployed on AWS",
   },
   {
     name: "Drug Interaction Checker",
