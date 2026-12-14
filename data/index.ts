@@ -154,25 +154,6 @@ export const projects: Project[] = [
     stack: ["Next.js", "TypeScript", "FastAPI", "LangGraph", "MCP", "Claude"],
     link: "https://github.com/pranitdeshpande98/drug-interaction-checker",
   },
-  {
-    kind: "ml",
-    name: "Cancer NGS Pipeline",
-    summary:
-      "Simulated sequencing reads for BRCA1 are aligned, variant-called and annotated against ClinVar, then served through an API to a React dashboard.",
-    proof: "4 Dockerized stages run end to end, with a smoke test in CI on every push",
-    stack: ["Python", "Docker", "GATK", "PostgreSQL", "Flask", "React"],
-    link: "https://github.com/pranitdeshpande98/Cancer_NGS_Pipeline",
-  },
-  {
-    kind: "systems",
-    name: "Neuro Pipeline",
-    summary:
-      "An EEG processing platform designed around one Kubernetes Job per subject, with a reconciler that keeps run status correct even when a pod dies without reporting back.",
-    proof: "Built so far: the data model, idempotent ingestion into object storage, and a stage framework that rejects a misordered pipeline",
-    stack: ["Python", "Django", "PostgreSQL", "MinIO", "Kubernetes"],
-    link: "https://github.com/pranitdeshpande98/Neuro-Pipeline",
-    status: "In progress",
-  },
 ];
 
 export const moreProjects: Project[] = [
