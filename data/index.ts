@@ -9,12 +9,11 @@ export const profile = {
 
 export const navItems = [
   { name: "Trace", link: "#top" },
-  { name: "Evals", link: "#evals" },
-  { name: "Ask", link: "#ask" },
-  { name: "Systems", link: "#systems" },
+  { name: "How I build", link: "#evals" },
   { name: "Projects", link: "#projects" },
-  { name: "Playground", link: "#playground" },
-  { name: "Incidents", link: "#incidents" },
+  { name: "Principles", link: "#principles" },
+  { name: "At work", link: "#systems" },
+  { name: "Ask", link: "#ask" },
 ];
 
 /* Production systems I own, framed as constraint, decision, outcome. */
@@ -41,14 +40,14 @@ export const systems: System[] = [
     stack: ["Python", "LLMs", "RAG", "pgvector"],
   },
   {
-    name: "Partner integration platform",
-    tag: "Enterprise integration",
+    name: "Enterprise integration platform",
+    tag: "Integration engineering",
     metric: "50,000",
     metricLabel: "records a day",
     constraint: "60 trading partners ran through a custom database outside the ERP. Every format change broke something.",
     decision: "Rebuilt every partner on standard interfaces with validation at ingestion, then onboarded 7 new customers on the new path.",
     outcome: "Errors fell from about 100 a month to under 10.",
-    stack: ["EDI X12", "REST/SOAP", "Message mapping", "SQL"],
+    stack: ["REST/SOAP", "EDI X12", "Data mapping", "SQL"],
   },
   {
     name: "Finance data pipelines",
@@ -72,42 +71,6 @@ export const systems: System[] = [
   },
 ];
 
-export type Incident = {
-  title: string;
-  broke: string;
-  fix: string;
-  before: string;
-  after: string;
-  unit: string;
-};
-
-export const incidents: Incident[] = [
-  {
-    title: "EDI errors were a monthly ritual",
-    broke: "Sixty partners flowed through a custom SQL Server database that sat outside the ERP. Every format change from a customer broke something, and fixes were manual.",
-    fix: "Moved every partner onto standard ERP interfaces so mapping and validation live in one place.",
-    before: "~100",
-    after: "<10",
-    unit: "EDI errors a month",
-  },
-  {
-    title: "Price problems were found by the invoice",
-    broke: "System prices change for many reasons, so most purchase orders disagreed with them. Nobody saw it until a credit memo was due.",
-    fix: "A SQL check compares every incoming PO price with the system price and emails sales the same day.",
-    before: "weeks",
-    after: "same day",
-    unit: "to catch a price mismatch",
-  },
-  {
-    title: "A license paid for a nightly copy job",
-    broke: "Boomi moved employee data from SuccessFactors to payroll. It worked, but cost a license for what was a scheduled sync.",
-    fix: "Rebuilt the 4 interfaces in SSIS and T-SQL, running 5 nights a week in an 8 PM to midnight window.",
-    before: "Boomi",
-    after: "$80K",
-    unit: "saved every year",
-  },
-];
-
 export type Project = {
   name: string;
   summary: string;
@@ -118,10 +81,40 @@ export type Project = {
   /** Where and how it runs in the cloud. */
   deploy?: string;
   status?: string;
+  kind: ProjectKind;
+};
+
+export const projectKinds = {
+  agents: "Agents and LLMs",
+  ml: "ML and data",
+  systems: "Systems and infrastructure",
+} as const;
+export type ProjectKind = keyof typeof projectKinds;
+
+/* The flagship: built end to end in Dec 2026. Numbers are measured on synthetic data (the repo says how). */
+export const featured = {
+  name: "Price Compliance Agents",
+  summary:
+    "A multi-agent system that checks every customer order against our own prices before it ships or bills, explains each difference with the agreement or notice that proves it, and leaves every decision to a person.",
+  stats: [
+    { value: "97.8%", label: "root cause right on held-out cases" },
+    { value: "134/134", label: "attacks blocked in the adversarial suite" },
+    { value: "100%", label: "over-billed lines caught before billing" },
+    { value: "$0.015", label: "model cost per case" },
+  ],
+  points: [
+    "The model never does the math. Every number must match a tool result, or the case goes to a person.",
+    "Customers are kept apart by the database itself: row-level security, one role per component, forged-token and cross-customer probes in CI.",
+    "332 automated and browser tests on every change, including an attack suite that found and closed 39 gaps.",
+  ],
+  stack: ["Python", "LangGraph", "FastAPI", "PostgreSQL", "pgvector", "Keycloak", "Next.js", "Playwright", "OpenTelemetry"],
+  link: "https://github.com/pranitdeshpande98/EDI-Complaince-Validator",
+  note: "Built on synthetic data, with the parser checked against published samples from 17 retailers.",
 };
 
 export const projects: Project[] = [
   {
+    kind: "agents",
     name: "Roost",
     summary:
       "A multilingual HR assistant for plant-floor kiosks. It answers handbook questions in English, Spanish and Vietnamese with section citations, and routes sensitive issues to HR.",
@@ -132,6 +125,7 @@ export const projects: Project[] = [
     status: "Deployed on AWS",
   },
   {
+    kind: "agents",
     name: "Fuse",
     summary:
       "A personal AI agent on Telegram that reads my Gmail and Calendar and drafts replies. It never sends, posts or changes anything until I approve it.",
@@ -142,6 +136,7 @@ export const projects: Project[] = [
     status: "Deployed on AWS",
   },
   {
+    kind: "systems",
     name: "Job Alerts",
     summary:
       "Scans 160+ employer careers portals (Workday, Greenhouse, Lever, Ashby, iCIMS, Oracle) every evening and keeps the tech and SAP roles that fit, with a dashboard to tune companies and filters.",
@@ -151,6 +146,7 @@ export const projects: Project[] = [
     status: "Deployed on AWS",
   },
   {
+    kind: "agents",
     name: "Drug Interaction Checker",
     summary:
       "Six agents check a drug pair across two custom MCP servers. An LLM judge and a human review step reject any claim that can't be traced to a source.",
@@ -159,6 +155,7 @@ export const projects: Project[] = [
     link: "https://github.com/pranitdeshpande98/drug-interaction-checker",
   },
   {
+    kind: "ml",
     name: "Cancer NGS Pipeline",
     summary:
       "Simulated sequencing reads for BRCA1 are aligned, variant-called and annotated against ClinVar, then served through an API to a React dashboard.",
@@ -167,6 +164,7 @@ export const projects: Project[] = [
     link: "https://github.com/pranitdeshpande98/Cancer_NGS_Pipeline",
   },
   {
+    kind: "systems",
     name: "Neuro Pipeline",
     summary:
       "An EEG processing platform designed around one Kubernetes Job per subject, with a reconciler that keeps run status correct even when a pod dies without reporting back.",
@@ -177,8 +175,21 @@ export const projects: Project[] = [
   },
 ];
 
+export const moreProjects: Project[] = [
+  {
+    kind: "systems",
+    name: "Concurrent Bank Account Manager",
+    summary:
+      "A multithreaded C++ TCP server that lets many clients move money between shared accounts at once without a lost update or a deadlock.",
+    proof: "1,800+ transactions a second at 100 clients, p95 near 1 ms",
+    stack: ["C++", "POSIX threads", "TCP sockets", "Mutexes"],
+    link: "https://github.com/pranitdeshpande98/Centralized-Multi-User-Concurrent-Bank-Account-Manager",
+  },
+];
+
 export const extraProject: Project = {
-  name: "Knee Osteoarthritis Grading",
+  kind: "ml",
+    name: "Knee Osteoarthritis Grading",
   summary:
     "A fine-tuned Xception CNN grades knee X-rays into 5 severity levels and explains itself with Grad-CAM heatmaps. A Django app turns each result into a PDF report written by GPT-4o.",
   proof: "Trained on 8,260 X-rays, correcting a 13:1 class imbalance with class weights",
