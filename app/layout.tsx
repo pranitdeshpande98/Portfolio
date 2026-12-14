@@ -6,9 +6,9 @@ const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Pranit Deshpande | Software and forward deployed engineer",
+  title: "Pranit Deshpande | AI and software engineer",
   description:
-    "I ship AI agents and integrations into real enterprise systems: an HR assistant used by 4,500 employees, EDI with 60 partners, and data pipelines processing millions of rows.",
+    "I build AI systems that hold up in production: an LLM assistant used by 4,500 employees, multi-agent systems with evals and attack suites, and the backends and data pipelines they run on.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

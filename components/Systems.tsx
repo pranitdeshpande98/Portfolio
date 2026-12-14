@@ -5,10 +5,11 @@ export default function Systems() {
     <section id="systems" aria-labelledby="systems-title" className="border-t border-line py-20 md:py-28">
       <div className="grid gap-6 md:grid-cols-2 md:items-end">
         <h2 id="systems-title" className="wider text-4xl font-extrabold leading-[1.12] md:text-[3.2rem] md:leading-[1.12]">
-          Systems in production
+          In production at work
         </h2>
         <p className="text-mute md:text-right">
-          What I own today. Each one started with a constraint, needed a decision, and has a number that proves it worked.
+          What I run today as the sole US engineer at a 4,500-employee company. Each started with a constraint, needed a
+          decision, and has a number that shows it worked.
         </p>
       </div>
 

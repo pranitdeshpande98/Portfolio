@@ -12,7 +12,10 @@ const DOCS: Doc[] = [
   { id: "hr", source: "Systems: AI HR assistant", href: "#systems", text: "I shipped an LLM HR assistant to production for all ~4,500 employees and the HR team. It answers handbook, leave and payday questions with retrieval over the official handbook, on open-source models (gpt-oss-120b with a Qwen fallback).", keys: "llm ai agent production assistant hr rag retrieval model genai generative chatbot users employees deployed shipped" },
   { id: "evals", source: "Evals: Roost eval suite", href: "#evals", text: "My Roost agent runs 102 eval cases across 26 scenarios in CI: 98% retrieval hit@5, 99% tool-call correctness, 94% faithfulness, 97% citation correctness, and 100% of held-out prompt injections blocked.", keys: "eval evals evaluation test testing metrics faithfulness hallucination quality ci accuracy benchmark" },
   { id: "guard", source: "Evals: agent architecture", href: "#evals", text: "Business rules never go through the model. Leave math and approvals run in deterministic Python, sensitive topics like harassment skip the LLM and route to HR, and tools only ever read the caller's own record, so an injected instruction has nothing to reach.", keys: "guardrails safety security injection prompt jailbreak sensitive harassment rules deterministic trust" },
-  { id: "edi", source: "Systems: partner integration platform", href: "#systems", text: "I rebuilt all 60 EDI trading partners on standard ERP interfaces, about 50,000 records a day, and errors fell from about 100 a month to under 10. I also onboarded 7 new customers on the new path.", keys: "edi integration integrations api apis partners erp enterprise x12 orders customers systems" },
+  { id: "edi", source: "At work: enterprise integration platform", href: "#systems", text: "I rebuilt all 60 of the company's trading-partner integrations on standard ERP interfaces, about 50,000 records a day, and errors fell from about 100 a month to under 10. I also onboarded 7 new customers on the new path.", keys: "integration integrations api apis partners erp enterprise edi x12 orders customers systems backend" },
+  { id: "price", source: "Projects: Price Compliance Agents", href: "#projects", text: "My most complete project is a multi-agent system that checks customer orders against our own prices before they ship or bill. On held-out synthetic cases it gets the root cause right 97.8% of the time at about $0.015 a case, every number in its explanations matches a tool result, and a person approves every decision. It has Keycloak sign-in, Postgres row-level security, 34 browser tests and CI.", keys: "multi-agent agents langgraph complex biggest best flagship featured project pricing price compliance judge evaluation keycloak postgres rls fullstack nextjs playwright architecture system design" },
+  { id: "security", source: "Principles: attack it first", href: "#principles", text: "I attack my own systems before anyone else does. One adversarial suite runs 134 attacks in CI: prompt injection in documents, a model that obeys it, forged and tampered sign-in tokens, probes at other customers' data and hostile files. 39 got through at first; all 134 are blocked now.", keys: "security secure adversarial attack attacks red team injection jailbreak tokens jwt auth authentication authorization rls isolation testing tests ci threat model owasp" },
+  { id: "cpp", source: "Projects: Concurrent Bank Account Manager", href: "#projects", text: "For systems work, I wrote a multithreaded C++ TCP server where many clients move money between shared accounts at once without lost updates or deadlocks: 1,800+ transactions a second at 100 clients, p95 near 1 ms.", keys: "c++ cpp systems concurrency threads multithreading locks mutex deadlock performance latency networking tcp sockets low-level" },
   { id: "data", source: "Systems: finance data pipelines", href: "#systems", text: "I run 15+ dbt models on Databricks that process 400K+ rows every weekly run for Accounts Receivable, a weekly credit report covering 500+ orders, and a SQL price check on 100 to 200 purchase orders a day.", keys: "data pipeline pipelines dbt databricks sql etl warehouse analytics scale rows big reporting" },
   { id: "payroll", source: "Systems: payroll integrations", href: "#systems", text: "I replaced Boomi with in-house SSIS and T-SQL interfaces that sync all 4,000 employee records 5 nights a week, saving about $80K a year.", keys: "payroll cost savings saved money boomi ssis integration vendor license" },
   { id: "fde", source: "Experience: Accenture", href: "#experience", text: "At Accenture I did three years of customer-facing delivery for the State of Michigan tax platform: 6 agency integrations, a call-center tool for about 6,000 calls a tax season, and 35% fewer post-release defects. I mentored 4 new developers.", keys: "customer facing consulting client forward deployed fde stakeholders delivery mentoring experience accenture" },
@@ -50,20 +53,23 @@ function search(q: string) {
 
 const SUGGESTED = [
   "Have you shipped an LLM to production?",
+  "What is your most complex project?",
   "How do you evaluate agents?",
-  "What guardrails do you use?",
+  "How do you test for security?",
+  "Any systems or C++ work?",
   "Any customer-facing experience?",
-  "How much data do your pipelines handle?",
 ];
 
 export default function AskBox() {
   const [q, setQ] = useState("");
   const [asked, setAsked] = useState<string | null>(null);
+  const [runs, setRuns] = useState(0);              // every ask re-runs the search visibly, even the same question
   const results = asked ? search(asked) : [];
 
   function ask(text: string) {
     setQ(text);
     setAsked(text);
+    setRuns((n) => n + 1);
   }
 
   return (
@@ -75,13 +81,19 @@ export default function AskBox() {
             Ask about my work.
           </h2>
           <p className="mt-5 text-mute">
-            Answers come only from a small set of facts on this page, each with its source. If nothing supports an answer, it
+            Answers come only from a small set of facts on this page, each with a link to its source. If nothing supports an answer, it
             says so instead of guessing. That&apos;s the same rule I give my agents.
           </p>
           <ul className="mt-6 flex flex-wrap gap-2">
             {SUGGESTED.map((s) => (
               <li key={s}>
-                <button onClick={() => ask(s)} className="rounded-full border border-line bg-panel px-3.5 py-2 text-left text-sm text-snow/90 hover:border-volt">
+                <button
+                  onClick={() => ask(s)}
+                  aria-pressed={asked === s}
+                  className={`rounded-full border px-3.5 py-2 text-left text-sm transition-colors ${
+                    asked === s ? "border-volt bg-volt text-night" : "border-line bg-panel text-snow/90 hover:border-volt"
+                  }`}
+                >
                   {s}
                 </button>
               </li>
@@ -93,7 +105,7 @@ export default function AskBox() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (q.trim()) setAsked(q.trim());
+              if (q.trim()) ask(q.trim());
             }}
             className="flex gap-2"
           >
@@ -107,13 +119,18 @@ export default function AskBox() {
               placeholder="Ask anything about my experience"
               className="min-w-0 flex-1 rounded-full border border-line bg-night px-5 py-3 text-snow placeholder:text-mute focus:border-volt focus:outline-none"
             />
-            <button type="submit" className="rounded-full bg-volt px-5 py-3 font-semibold text-night hover:bg-snow">
+            <button
+              type="submit"
+              disabled={!q.trim() || q.trim() === asked}
+              className="rounded-full bg-volt px-5 py-3 font-semibold text-night hover:bg-snow disabled:cursor-not-allowed disabled:bg-panel-up disabled:text-mute"
+            >
               Ask
             </button>
           </form>
 
-          <div className="mt-5 min-h-[14rem]" aria-live="polite">
+          <div key={runs} className="mt-5 min-h-[14rem]" aria-live="polite">
             {!asked && <p className="text-mute">Try one of the questions, or type your own.</p>}
+            {asked && <p className="step-in mb-3 font-mono text-[12.5px] text-mute">searched {DOCS.length} facts for &ldquo;{asked}&rdquo;</p>}
             {asked && results.length === 0 && (
               <div className="step-in rounded-xl border border-warn/50 bg-warn/10 p-4">
                 <p className="font-semibold text-warn">No evidence found</p>
